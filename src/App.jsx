@@ -1,97 +1,71 @@
-import { useEffect, useState } from "react";
-import UserRegistrationForm from "./components/UserRegistrationForm";
-function App() {
-  // User Object
-  const [users, setUser] = useState([]);
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import Services from "./pages/Services.jsx";
+import Contact from "./pages/Contact.jsx";
+import About from "./pages/About.jsx";
+import Home from "./pages/Home.jsx";
+import NavigationLink from "./components/NavigationLink.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import Login from "./pages/Login.jsx";
+import { lazy, Suspense } from "react";
 
-  console.log(users);
+const UserList = lazy(() => import("./components/UserList.jsx"));
 
-  const thStyle = {
-    padding: "10px",
-    border: "1px solid #ddd",
-    fontWeight: "bold",
-  };
-
-  const handleDelete = (id) => {
-    setUser((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id == id ? { ...user, isActive: false } : user,
-      ),
-    );
-  };
-
-  const tdStyle = {
-    padding: "10px",
-    border: "1px solid #ddd",
-  };
-
-  useEffect(() => {}, [users, setUser]);
+const UserRegistration = () => {
+  // const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const category = searchParams.get("category");
+  const name = searchParams.get("name");
 
   return (
     <>
-      <h2>User Dashboard</h2>
-      <br />
-      <UserRegistrationForm users={users} setUser={setUser} />
-      <hr />
-
-      <h2>All List users</h2>
-      {users && users.length > 0 ? (
-        <>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              marginTop: "20px",
-            }}
-          >
-            <thead>
-              <tr style={{ backgroundColor: "#f4f4f4" }}>
-                <th style={thStyle}>Name</th>
-                <th style={thStyle}>UID</th>
-                <th style={thStyle}>Email</th>
-                <th style={thStyle}>Mobile</th>
-                <th style={thStyle}>Active</th>
-                <th style={thStyle}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users?.map((user) => {
-                if (user?.isActive) {
-                  return (
-                    <>
-                      <tr key={user.id} style={{ textAlign: "center" }}>
-                        <td style={tdStyle}>{user.name}</td>
-                        <td style={tdStyle}>{user.uid}</td>
-                        <td style={tdStyle}>{user.email}</td>
-                        <td style={tdStyle}>{user.mobile}</td>
-                        <td style={tdStyle}>
-                          <span
-                            style={{
-                              color: user.isActive ? "green" : "red",
-                              fontWeight: "bold",
-                            }}
-                          >
-                            {user.isActive ? "Yes" : "No"}
-                          </span>
-                        </td>
-                        <td>
-                          <button onClick={() => handleDelete(user.id)}>
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    </>
-                  );
-                }
-              })}
-            </tbody>
-          </table>
-        </>
-      ) : (
-        <span>Not user avaible</span>
-      )}
+      <h1>User Registration</h1>
+      {/* <h3>{id}</h3> */}
+      <h3>category: {category}</h3>
+      <h3>name:{name}</h3>
     </>
   );
-}
+};
 
-export default App;
+export default function App() {
+  return (
+    <div>
+      <NavigationLink />
+      <Routes>
+        <Route path="/" element={<Home />}>
+          <Route
+            path="user-list"
+            element={
+              <Suspense fallback={<h1>Loading...</h1>}>
+                <UserList />
+              </Suspense>
+            }
+          />
+          <Route
+            path="user-registration/user"
+            element={
+              <ProtectedRoute>
+                <UserRegistration />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+        <Route path="/services" element={<Services />}>
+          <Route
+            path="customer-services"
+            element={<h1>customer-services</h1>}
+          />
+          <Route path="agent-services" element={<h1>agent-services</h1>} />
+        </Route>
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/login" element={<Login />} />
+      </Routes>
+    </div>
+  );
+}
